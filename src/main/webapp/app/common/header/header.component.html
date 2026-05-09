@@ -1,0 +1,33 @@
+<header class="bg-white border-b border-purple-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <nav class="flex flex-wrap items-center justify-between py-3">
+            <a routerLink="/" class="flex items-center gap-2.5 py-1">
+                <div class="w-8 h-8 bg-gradient-to-br from-[#7C3AED] to-[#A78BFA] rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                    </svg>
+                </div>
+                <span class="text-lg font-bold text-[#4C1D95]">CatalogLab</span>
+            </a>
+            <button type="button" class="js-dropdown md:hidden p-2 rounded-lg hover:bg-purple-50 cursor-pointer transition-colors duration-200"
+                    i18n-aria-label="@@navigation.toggle" aria-label="Toggle navigation" aria-controls="navbarToggle" aria-expanded="false">
+                <svg class="w-6 h-6 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            <div class="hidden md:flex items-center gap-1" id="navbarToggle">
+                <a routerLink="/products" routerLinkActive="text-purple-700 bg-purple-50"
+                   class="px-3 py-2 rounded-lg text-sm font-medium text-purple-500 hover:text-purple-700 hover:bg-purple-50 transition-colors duration-200 cursor-pointer">
+                    Products
+                </a>
+                <a routerLink="/products/new"
+                   class="ml-2 flex items-center gap-1.5 px-4 py-2 bg-[#7C3AED] hover:bg-[#6D28D9] text-white rounded-lg text-sm font-medium transition-colors duration-200 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Add Product
+                </a>
+            </div>
+        </nav>
+    </div>
+</header>

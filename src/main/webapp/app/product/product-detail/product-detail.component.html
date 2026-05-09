@@ -1,0 +1,267 @@
+<!-- Product Detail / Edit Page -->
+<div class="min-h-screen bg-[#FAF5FF]">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-2 text-sm text-purple-500 mb-6">
+      <a routerLink="/products" class="hover:text-purple-700 transition-colors duration-200 cursor-pointer">Products</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+      </svg>
+      <span class="text-purple-900 font-medium">{{ isNew ? 'New Product' : product.name }}</span>
+    </nav>
+
+    @if (loading) {
+      <div class="flex items-center justify-center py-20">
+        <svg class="animate-spin w-8 h-8 text-purple-400" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+        </svg>
+      </div>
+    }
+
+    @if (!loading) {
+      <!-- Product Form Card -->
+      <div class="bg-white rounded-2xl border border-purple-100 overflow-hidden mb-6">
+        <div class="h-1.5 bg-gradient-to-r from-[#7C3AED] to-[#A78BFA]"></div>
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-bold text-[#4C1D95]">
+              {{ isNew ? 'Create New Product' : 'Edit Product' }}
+            </h1>
+            @if (!isNew) {
+              <button (click)="deleteProduct()"
+                class="flex items-center gap-2 px-3 py-2 text-sm text-red-500 hover:bg-red-50 rounded-xl transition-colors duration-200 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+                Delete
+              </button>
+            }
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Name -->
+            <div>
+              <label class="block text-sm font-medium text-purple-800 mb-1.5">Product Name *</label>
+              <input type="text" [(ngModel)]="product.name" required
+                class="w-full px-4 py-2.5 rounded-xl border border-purple-200 bg-purple-50/30 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 outline-none text-purple-900 transition-all duration-200"
+                placeholder="Enter product name" />
+            </div>
+
+            <!-- Base Price -->
+            <div>
+              <label class="block text-sm font-medium text-purple-800 mb-1.5">Base Price ($) *</label>
+              <input type="number" [(ngModel)]="product.basePrice" required step="0.01" min="0"
+                class="w-full px-4 py-2.5 rounded-xl border border-purple-200 bg-purple-50/30 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 outline-none text-purple-900 transition-all duration-200"
+                placeholder="0.00" />
+            </div>
+
+            <!-- Description -->
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-purple-800 mb-1.5">Description</label>
+              <textarea [(ngModel)]="product.description" rows="3"
+                class="w-full px-4 py-2.5 rounded-xl border border-purple-200 bg-purple-50/30 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 outline-none text-purple-900 transition-all duration-200 resize-y"
+                placeholder="Product description..."></textarea>
+            </div>
+
+            <!-- Attributes JSON -->
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-purple-800 mb-1.5">Attributes (JSON)</label>
+              <textarea [(ngModel)]="attributesJson" rows="5"
+                class="w-full px-4 py-2.5 rounded-xl border border-purple-200 bg-purple-50/30 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 outline-none text-purple-900 font-mono text-sm transition-all duration-200 resize-y"
+                placeholder='{"key": "value"}'></textarea>
+              @if (attributesError) {
+                <p class="text-red-500 text-sm mt-1">{{ attributesError }}</p>
+              }
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-purple-50">
+            <a routerLink="/products"
+              class="px-5 py-2.5 rounded-xl border border-purple-200 text-purple-600 hover:bg-purple-50 font-medium transition-colors duration-200 cursor-pointer">
+              Cancel
+            </a>
+            <button (click)="saveProduct()" [disabled]="saving || !product.name"
+              class="px-5 py-2.5 bg-[#7C3AED] hover:bg-[#6D28D9] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-colors duration-200 cursor-pointer">
+              @if (saving) {
+                Saving...
+              } @else {
+                {{ isNew ? 'Create Product' : 'Save Changes' }}
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attributes Preview (for existing products) -->
+      @if (!isNew && product.attributes) {
+        <div class="bg-white rounded-2xl border border-purple-100 overflow-hidden mb-6">
+          <div class="p-6">
+            <h2 class="text-lg font-semibold text-[#4C1D95] mb-4">Attributes</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              @for (entry of getAttributeEntries(product.attributes); track entry.key) {
+                <div class="p-3 rounded-xl bg-purple-50/50 border border-purple-100">
+                  <span class="text-xs font-medium text-purple-500 uppercase tracking-wide">{{ entry.key }}</span>
+                  <div class="mt-1">
+                    @if (isAttributeValueArray(entry.value)) {
+                      <div class="flex flex-wrap gap-1">
+                        @for (item of entry.value; track $index) {
+                          <span class="px-2 py-0.5 bg-white rounded-md text-sm text-purple-700 border border-purple-200">{{ item }}</span>
+                        }
+                      </div>
+                    } @else {
+                      <span class="text-sm text-purple-900">{{ entry.value }}</span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Variants Section (for existing products) -->
+      @if (!isNew) {
+        <div class="bg-white rounded-2xl border border-purple-100 overflow-hidden">
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-5">
+              <h2 class="text-lg font-semibold text-[#4C1D95]">
+                Variants
+                <span class="text-sm font-normal text-purple-400 ml-2">({{ product.variants?.length ?? 0 }})</span>
+              </h2>
+              <button (click)="openVariantForm()"
+                class="flex items-center gap-2 px-4 py-2 bg-[#22C55E] hover:bg-green-600 text-white rounded-xl text-sm font-medium transition-colors duration-200 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Add Variant
+              </button>
+            </div>
+
+            <!-- Variant Form (Modal-like) -->
+            @if (showVariantForm) {
+              <div class="bg-purple-50/50 border border-purple-200 rounded-xl p-5 mb-5">
+                <h3 class="text-sm font-semibold text-purple-800 mb-4">
+                  {{ editingVariant ? 'Edit Variant' : 'New Variant' }}
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div>
+                    <label class="block text-xs font-medium text-purple-600 mb-1">SKU *</label>
+                    <input type="text" [(ngModel)]="variantForm.sku"
+                      class="w-full px-3 py-2 rounded-lg border border-purple-200 bg-white focus:border-purple-400 outline-none text-sm text-purple-900" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-purple-600 mb-1">Price ($)</label>
+                    <input type="number" [(ngModel)]="variantForm.price" step="0.01"
+                      class="w-full px-3 py-2 rounded-lg border border-purple-200 bg-white focus:border-purple-400 outline-none text-sm text-purple-900" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-purple-600 mb-1">Stock Qty</label>
+                    <input type="number" [(ngModel)]="variantForm.stockQty"
+                      class="w-full px-3 py-2 rounded-lg border border-purple-200 bg-white focus:border-purple-400 outline-none text-sm text-purple-900" />
+                  </div>
+                  <div class="flex items-end">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" [(ngModel)]="variantForm.isActive"
+                        class="w-4 h-4 rounded border-purple-300 text-[#7C3AED] focus:ring-purple-500" />
+                      <span class="text-sm text-purple-700">Active</span>
+                    </label>
+                  </div>
+                  <div class="sm:col-span-2 lg:col-span-4">
+                    <label class="block text-xs font-medium text-purple-600 mb-1">Options (JSON) *</label>
+                    <textarea [(ngModel)]="variantOptionsJson" rows="2"
+                      class="w-full px-3 py-2 rounded-lg border border-purple-200 bg-white focus:border-purple-400 outline-none text-sm text-purple-900 font-mono resize-y"
+                      placeholder='{"color": "red", "size": "M"}'></textarea>
+                    @if (variantOptionsError) {
+                      <p class="text-red-500 text-xs mt-1">{{ variantOptionsError }}</p>
+                    }
+                  </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 mt-4">
+                  <button (click)="closeVariantForm()"
+                    class="px-4 py-2 rounded-lg border border-purple-200 text-purple-600 hover:bg-white transition-colors duration-200 cursor-pointer text-sm">
+                    Cancel
+                  </button>
+                  <button (click)="saveVariant()"
+                    class="px-4 py-2 bg-[#7C3AED] hover:bg-[#6D28D9] text-white rounded-lg transition-colors duration-200 cursor-pointer text-sm font-medium">
+                    {{ editingVariant ? 'Update' : 'Create' }}
+                  </button>
+                </div>
+              </div>
+            }
+
+            <!-- Variants Table -->
+            @if (product.variants && product.variants.length > 0) {
+              <div class="overflow-x-auto">
+                <table class="w-full">
+                  <thead>
+                    <tr class="border-b border-purple-100">
+                      <th class="text-left py-3 px-3 text-xs font-semibold text-purple-500 uppercase tracking-wider">SKU</th>
+                      <th class="text-left py-3 px-3 text-xs font-semibold text-purple-500 uppercase tracking-wider">Options</th>
+                      <th class="text-right py-3 px-3 text-xs font-semibold text-purple-500 uppercase tracking-wider">Price</th>
+                      <th class="text-right py-3 px-3 text-xs font-semibold text-purple-500 uppercase tracking-wider">Stock</th>
+                      <th class="text-center py-3 px-3 text-xs font-semibold text-purple-500 uppercase tracking-wider">Status</th>
+                      <th class="text-right py-3 px-3 text-xs font-semibold text-purple-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (variant of product.variants; track variant.id) {
+                      <tr class="border-b border-purple-50 hover:bg-purple-50/30 transition-colors duration-150">
+                        <td class="py-3 px-3">
+                          <span class="font-mono text-sm text-purple-900 bg-purple-50 px-2 py-0.5 rounded">{{ variant.sku }}</span>
+                        </td>
+                        <td class="py-3 px-3">
+                          <span class="text-sm text-purple-700">{{ getVariantOptionsDisplay(variant.options) }}</span>
+                        </td>
+                        <td class="py-3 px-3 text-right">
+                          <span class="text-sm font-medium text-purple-900">${{ variant.price?.toFixed(2) ?? '—' }}</span>
+                        </td>
+                        <td class="py-3 px-3 text-right">
+                          <span class="text-sm text-purple-700">{{ variant.stockQty ?? '—' }}</span>
+                        </td>
+                        <td class="py-3 px-3 text-center">
+                          @if (variant.isActive) {
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">Active</span>
+                          } @else {
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500">Inactive</span>
+                          }
+                        </td>
+                        <td class="py-3 px-3 text-right">
+                          <div class="flex items-center justify-end gap-1">
+                            <button (click)="openVariantForm(variant)"
+                              class="p-1.5 rounded-lg text-purple-400 hover:text-purple-700 hover:bg-purple-100 transition-colors duration-200 cursor-pointer"
+                              aria-label="Edit variant">
+                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                              </svg>
+                            </button>
+                            <button (click)="deleteVariant(variant.id!)"
+                              class="p-1.5 rounded-lg text-purple-300 hover:text-red-500 hover:bg-red-50 transition-colors duration-200 cursor-pointer"
+                              aria-label="Delete variant">
+                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                              </svg>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <div class="text-center py-10">
+                <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                  <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                  </svg>
+                </div>
+                <p class="text-purple-500 text-sm">No variants yet. Add your first variant above.</p>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>

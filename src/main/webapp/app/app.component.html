@@ -1,0 +1,8 @@
+<app-header />
+
+<main>
+    @if (msgSuccess) { <p class="bg-green-100 border border-green-300 text-green-800 rounded-xl p-4 mb-4 mx-auto max-w-7xl px-4 sm:px-6 mt-4" role="alert">{{ msgSuccess }}</p> }
+    @if (msgInfo) { <p class="bg-blue-100 border border-blue-300 text-blue-800 rounded-xl p-4 mb-4 mx-auto max-w-7xl px-4 sm:px-6 mt-4" role="alert">{{ msgInfo }}</p> }
+    @if (msgError) { <p class="bg-red-100 border border-red-300 text-red-800 rounded-xl p-4 mb-4 mx-auto max-w-7xl px-4 sm:px-6 mt-4" role="alert">{{ msgError }}</p> }
+    <router-outlet />
+</main>
